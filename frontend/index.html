@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEX Swap Demo - 简化版 Uniswap V2</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.2.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔄 DEX Swap Demo</h1>
+            <p>简化版 Uniswap V2 去中心化交易所</p>
+            <div class="wallet-info">
+                <button id="connectWallet" class="btn btn-primary">连接钱包</button>
+                <div id="walletAddress" class="wallet-address" style="display: none;"></div>
+            </div>
+        </header>
+
+        <main>
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="swap">交换</button>
+                <button class="tab-btn" data-tab="liquidity">流动性</button>
+                <button class="tab-btn" data-tab="info">信息</button>
+            </div>
+
+            <!-- 交换面板 -->
+            <div id="swap" class="tab-content active">
+                <div class="swap-container">
+                    <h2>代币交换</h2>
+                    <div class="swap-form">
+                        <div class="token-input">
+                            <label>从</label>
+                            <div class="input-group">
+                                <input type="number" id="swapFromAmount" placeholder="0.0" step="0.01">
+                                <select id="swapFromToken">
+                                    <option value="tokenA">Token A (TKA)</option>
+                                    <option value="tokenB">Token B (TKB)</option>
+                                </select>
+                            </div>
+                            <div class="balance" id="fromBalance">余额: --</div>
+                        </div>
+                        
+                        <div class="swap-arrow">
+                            <button id="swapDirection" class="btn-icon">⇅</button>
+                        </div>
+                        
+                        <div class="token-input">
+                            <label>到</label>
+                            <div class="input-group">
+                                <input type="number" id="swapToAmount" placeholder="0.0" readonly>
+                                <select id="swapToToken">
+                                    <option value="tokenB">Token B (TKB)</option>
+                                    <option value="tokenA">Token A (TKA)</option>
+                                </select>
+                            </div>
+                            <div class="balance" id="toBalance">余额: --</div>
+                        </div>
+                        
+                        <div class="swap-info">
+                            <div class="info-row">
+                                <span>价格影响:</span>
+                                <span id="priceImpact">--</span>
+                            </div>
+                            <div class="info-row">
+                                <span>最小接收:</span>
+                                <span id="minimumReceived">--</span>
+                            </div>
+                        </div>
+                        
+                        <button id="swapBtn" class="btn btn-primary btn-large">交换</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 流动性面板 -->
+            <div id="liquidity" class="tab-content">
+                <div class="liquidity-container">
+                    <div class="liquidity-tabs">
+                        <button class="liquidity-tab-btn active" data-tab="add">添加流动性</button>
+                        <button class="liquidity-tab-btn" data-tab="remove">移除流动性</button>
+                    </div>
+                    
+                    <!-- 添加流动性 -->
+                    <div id="add" class="liquidity-tab-content active">
+                        <h2>添加流动性</h2>
+                        <div class="liquidity-form">
+                            <div class="token-input">
+                                <label>Token A 数量</label>
+                                <div class="input-group">
+                                    <input type="number" id="addTokenAAmount" placeholder="0.0" step="0.01">
+                                    <span class="token-symbol">TKA</span>
+                                </div>
+                                <div class="balance" id="tokenABalance">余额: --</div>
+                            </div>
+                            
+                            <div class="plus-icon">+</div>
+                            
+                            <div class="token-input">
+                                <label>Token B 数量</label>
+                                <div class="input-group">
+                                    <input type="number" id="addTokenBAmount" placeholder="0.0" step="0.01">
+                                    <span class="token-symbol">TKB</span>
+                                </div>
+                                <div class="balance" id="tokenBBalance">余额: --</div>
+                            </div>
+                            
+                            <div class="liquidity-info">
+                                <div class="info-row">
+                                    <span>当前价格:</span>
+                                    <span id="currentPrice">--</span>
+                                </div>
+                                <div class="info-row">
+                                    <span>池份额:</span>
+                                    <span id="poolShare">--</span>
+                                </div>
+                            </div>
+                            
+                            <button id="addLiquidityBtn" class="btn btn-primary btn-large">添加流动性</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 移除流动性 -->
+                    <div id="remove" class="liquidity-tab-content">
+                        <h2>移除流动性</h2>
+                        <div class="liquidity-form">
+                            <div class="remove-amount">
+                                <label>移除数量</label>
+                                <div class="percentage-buttons">
+                                    <button class="percentage-btn" data-percent="25">25%</button>
+                                    <button class="percentage-btn" data-percent="50">50%</button>
+                                    <button class="percentage-btn" data-percent="75">75%</button>
+                                    <button class="percentage-btn" data-percent="100">最大</button>
+                                </div>
+                                <input type="range" id="removeSlider" min="0" max="100" value="0" class="slider">
+                                <div class="slider-value"><span id="removePercentage">0</span>%</div>
+                            </div>
+                            
+                            <div class="remove-preview">
+                                <div class="preview-item">
+                                    <span>将收到 TKA:</span>
+                                    <span id="receiveTokenA">--</span>
+                                </div>
+                                <div class="preview-item">
+                                    <span>将收到 TKB:</span>
+                                    <span id="receiveTokenB">--</span>
+                                </div>
+                            </div>
+                            
+                            <div class="liquidity-balance">
+                                <span>LP 代币余额: <span id="lpBalance">--</span></span>
+                            </div>
+                            
+                            <button id="removeLiquidityBtn" class="btn btn-danger btn-large">移除流动性</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 信息面板 -->
+            <div id="info" class="tab-content">
+                <div class="info-container">
+                    <h2>池信息</h2>
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <h3>Token A 储备</h3>
+                            <div class="info-value" id="reserveA">--</div>
+                        </div>
+                        <div class="info-card">
+                            <h3>Token B 储备</h3>
+                            <div class="info-value" id="reserveB">--</div>
+                        </div>
+                        <div class="info-card">
+                            <h3>总流动性</h3>
+                            <div class="info-value" id="totalLiquidity">--</div>
+                        </div>
+                        <div class="info-card">
+                            <h3>当前汇率</h3>
+                            <div class="info-value" id="exchangeRate">--</div>
+                        </div>
+                    </div>
+                    
+                    <div class="contract-addresses">
+                        <h3>合约地址</h3>
+                        <div class="address-list">
+                            <div class="address-item">
+                                <span>Token A:</span>
+                                <code id="tokenAAddress">--</code>
+                            </div>
+                            <div class="address-item">
+                                <span>Token B:</span>
+                                <code id="tokenBAddress">--</code>
+                            </div>
+                            <div class="address-item">
+                                <span>Factory:</span>
+                                <code id="factoryAddress">--</code>
+                            </div>
+                            <div class="address-item">
+                                <span>Router:</span>
+                                <code id="routerAddress">--</code>
+                            </div>
+                            <div class="address-item">
+                                <span>Pair:</span>
+                                <code id="pairAddress">--</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="loading" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>处理中...</p>
+    </div>
+
+    <div id="notification" class="notification" style="display: none;">
+        <div class="notification-content">
+            <span id="notificationMessage"></span>
+            <button id="closeNotification">&times;</button>
+        </div>
+    </div>
+
+    <script src="web3-utils.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

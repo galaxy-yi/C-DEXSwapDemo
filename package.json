@@ -1,0 +1,30 @@
+{
+  "name": "dex-swap-demo",
+  "version": "1.0.0",
+  "description": "简化版 Uniswap V2 DEX Swap Demo",
+  "main": "index.js",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy": "hardhat run scripts/deploy.js",
+    "node": "hardhat node",
+    "frontend": "cd frontend && python -m http.server 8000"
+  },
+  "keywords": [
+    "blockchain",
+    "ethereum",
+    "defi",
+    "dex",
+    "uniswap",
+    "swap"
+  ],
+  "author": "DEX Demo",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "hardhat": "^2.19.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.0"
+  }
+}
